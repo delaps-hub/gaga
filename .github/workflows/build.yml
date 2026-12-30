@@ -1,0 +1,30 @@
+name: build mod
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: unpack
+        run: unzip -o mod.zip
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: |
+            8
+            21
+      - uses: gradle/actions/setup-gradle@v6
+        with:
+          gradle-version: '8.12'
+      - name: build
+        run: gradle build --stacktrace
+      - name: add GeckoLib
+        run: |
+          rm -f build/libs/*-dev.jar build/libs/*-sources.jar
+          curl -fL -o build/libs/geckolib-forge-1.12.2-3.0.31.jar https://dl.cloudsmith.io/public/geckolib3/geckolib/maven/software/bernie/geckolib/geckolib-forge-1.12.2/3.0.31/geckolib-forge-1.12.2-3.0.31.jar
+      - uses: actions/upload-artifact@v7
+        with:
+          name: parasite-mod
+          path: build/libs/*.jar
